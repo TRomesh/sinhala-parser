@@ -1,19 +1,16 @@
-FROM python:2.7
+# Stage 1: Build the React frontend
+FROM node:18-alpine AS build
+WORKDIR /app/client
+COPY client/package.json client/package-lock.json ./
+RUN npm install
+COPY client/ ./
+RUN npm run build
 
-# install scikit-learn with dependencies - modified from: https://hub.docker.com/r/mubo/sklearn/~/dockerfile/
-RUN apt-get update && \
-apt-get install -y pkg-config libopenblas-dev liblapack-dev build-essential gfortran python-dev libfreetype6-dev libjpeg-dev libhdf5-dev liblzo2-dev libbz2-dev && \
-pip install cython==0.23.4 && \
-pip install numpy==1.10.4 && \
-pip install dicttoxml==1.7.4 && \
-pip install six==1.10.0 && \
-pip install scipy==0.17.0 && \
-pip install nltk==3.2.1 && \
-pip install cherrypy==8.1.2 && \
-pip install scikit-learn==0.17
-
-COPY . /opt/app
-
+# Stage 2: Final image
+FROM python:3.11-slim
+WORKDIR /app
+COPY --from=build /app/client/dist /app/server/static
+COPY server/ /app/server/
+RUN pip install --no-cache-dir -r /app/server/requirements.txt
 EXPOSE 8080
-WORKDIR /opt/app
-CMD ["python","server/api.py"]
+CMD ["uvicorn", "server.main:app", "--host", "0.0.0.0", "--port", "8080"]
