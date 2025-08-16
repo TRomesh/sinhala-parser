@@ -1,0 +1,14 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.Python
+env
+.env
+.venv
+pip-wheel-metadata
+.idea
+.vscode
+.history
+client/node_modules
+client/dist
